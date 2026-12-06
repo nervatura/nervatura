@@ -17,6 +17,7 @@ import (
 	"github.com/nervatura/nervatura/v6/pkg/api"
 	cp "github.com/nervatura/nervatura/v6/pkg/client/component"
 	cls "github.com/nervatura/nervatura/v6/pkg/client/service"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	st "github.com/nervatura/nervatura/v6/static"
 	td "github.com/nervatura/nervatura/v6/test/driver"
@@ -279,7 +280,7 @@ func TestClientSessionCreate(t *testing.T) {
 		// Named input parameters for target function.
 		w  http.ResponseWriter
 		r  *http.Request
-		db api.DataDriver
+		db drv.DataDriver
 	}{
 		{
 			name: "convert error",

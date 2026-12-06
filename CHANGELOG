@@ -1,3 +1,9 @@
+## 6.0.10
+- driver/sql postgres database driver changed (lib/pg -> pgx)
+- driver package refactoring
+- SQLDriver postgres pools support
+- golang (1.27.4) security and dependencies upgrade
+
 ## 6.0.9
 - driver/sql subquery parameter bug fixes (postgres)
 - golang (1.27.2) security and dependencies upgrade

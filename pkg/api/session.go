@@ -35,7 +35,7 @@ type SessionService struct {
 	method          md.SessionMethod
 	cleaningStamp   time.Time
 	Config          SessionConfig
-	Conn            DataDriver
+	Conn            drv.DataDriver
 	CreateDir       func(name string, perm fs.FileMode) error
 	CreateFile      func(name string) (*os.File, error)
 	ReadDir         func(name string) ([]fs.DirEntry, error)

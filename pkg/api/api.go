@@ -19,30 +19,9 @@ import (
 	st "github.com/nervatura/nervatura/v6/static"
 )
 
-// DataDriver a general database interface
-type DataDriver interface {
-	Properties() struct {
-		SQL, Transaction bool
-	} //DataDriver features
-	Connection() struct {
-		Alias     string
-		Connected bool
-		Engine    string
-	} //Returns the database connection
-	CreateConnection(string, string) error                                                     //Create a new database connection
-	CloseConnection() error                                                                    //Create a IESF Database
-	Query(queries []md.Query, transaction interface{}) ([]cu.IM, error)                        //Query is a basic nosql friendly queries the database
-	QuerySQL(sqlString string, params []interface{}, transaction interface{}) ([]cu.IM, error) //Executes a SQL query
-	Update(options md.Update) (int64, error)                                                   //Update is a basic nosql friendly update/insert/delete and returns the update/insert id
-	UpdateSQL(sqlString string, transaction interface{}) error                                 //Executes a SQL query string
-	BeginTransaction() (interface{}, error)                                                    //Begins a transaction and returns an it
-	CommitTransaction(trans interface{}) error                                                 //Commit a transaction
-	RollbackTransaction(trans interface{}) error                                               //Rollback a transaction
-}
-
 // DataStore is the core structure of the data connection
 type DataStore struct {
-	Db                     DataDriver
+	Db                     drv.DataDriver
 	Alias                  string
 	Config                 cu.IM
 	AppLog                 *slog.Logger
@@ -83,7 +62,7 @@ func NewDataStore(config cu.IM, alias string, appLog *slog.Logger) *DataStore {
 		NewRequest:             http.NewRequest,
 		RequestDo:              http.DefaultClient.Do,
 	}
-	if db, found := ds.Config["db"].(DataDriver); found {
+	if db, found := ds.Config["db"].(drv.DataDriver); found {
 		ds.Db = db
 	}
 	return ds

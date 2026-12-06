@@ -9,13 +9,14 @@ import (
 	"testing"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	td "github.com/nervatura/nervatura/v6/test/driver"
 )
 
 func TestDataStore_ProductPrice(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -214,7 +215,7 @@ func TestDataStore_ProductPrice(t *testing.T) {
 
 func TestDataStore_Function(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger

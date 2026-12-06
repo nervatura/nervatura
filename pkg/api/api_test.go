@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	td "github.com/nervatura/nervatura/v6/test/driver"
 )
@@ -45,7 +46,7 @@ func TestNewDataStore(t *testing.T) {
 
 func TestDataStore_SetError(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -146,7 +147,7 @@ var testConn func() struct {
 
 func TestDataStore_checkConnection(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -254,7 +255,7 @@ func TestDataStore_checkConnection(t *testing.T) {
 
 func TestDataStore_StoreDataUpdate(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -382,7 +383,7 @@ func TestDataStore_StoreDataUpdate(t *testing.T) {
 
 func TestDataStore_StoreDataQuery(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -487,7 +488,7 @@ func TestDataStore_StoreDataQuery(t *testing.T) {
 
 func TestDataStore_StoreDataQueries(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -590,7 +591,7 @@ func TestDataStore_StoreDataQueries(t *testing.T) {
 
 func TestDataStore_StoreDataGet(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -719,7 +720,7 @@ func TestDataStore_StoreDataGet(t *testing.T) {
 
 func TestDataStore_GetBodyData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -849,7 +850,7 @@ func TestDataStore_GetBodyData(t *testing.T) {
 
 func TestDataStore_SetUpdateValue(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -972,7 +973,7 @@ func TestDataStore_SetUpdateValue(t *testing.T) {
 
 func TestDataStore_MergeMetaData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1065,7 +1066,7 @@ func TestDataStore_MergeMetaData(t *testing.T) {
 
 func TestDataStore_GetDataByID(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1157,7 +1158,7 @@ func TestDataStore_GetDataByID(t *testing.T) {
 
 func TestDataStore_UpdateData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1308,7 +1309,7 @@ func TestDataStore_UpdateData(t *testing.T) {
 
 func TestDataStore_DataDelete(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1401,7 +1402,7 @@ func TestDataStore_DataDelete(t *testing.T) {
 
 func TestDataStore_GetData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1491,7 +1492,7 @@ func TestDataStore_GetData(t *testing.T) {
 
 func TestDataStore_MakeRequest(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -1582,7 +1583,7 @@ func TestDataStore_MakeRequest(t *testing.T) {
 
 func TestDataStore_ConvertData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger

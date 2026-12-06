@@ -8,6 +8,7 @@ import (
 	"time"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	st "github.com/nervatura/nervatura/v6/static"
 	td "github.com/nervatura/nervatura/v6/test/driver"
@@ -19,7 +20,7 @@ func TestSessionService_saveFileSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		GetMessage      func(lang string, key string) string
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
@@ -116,7 +117,7 @@ func TestSessionService_loadFileSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -185,7 +186,7 @@ func TestSessionService_checkSessionTable(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -294,7 +295,7 @@ func TestSessionService_saveDbSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -381,7 +382,7 @@ func TestSessionService_loadDbSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -462,7 +463,7 @@ func TestSessionService_SaveSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -566,7 +567,7 @@ func TestSessionService_LoadSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -685,7 +686,7 @@ func TestSessionService_deleteFileSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -747,7 +748,7 @@ func TestSessionService_deleteDbSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -817,7 +818,7 @@ func TestSessionService_DeleteSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -919,7 +920,7 @@ func TestSessionService_cleaningFileSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -987,7 +988,7 @@ func TestSessionService_cleaningDbSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -1047,7 +1048,7 @@ func TestSessionService_cleaningMemSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)
@@ -1109,7 +1110,7 @@ func TestSessionService_CleaningSession(t *testing.T) {
 		method          md.SessionMethod
 		cleaningStamp   time.Time
 		Config          SessionConfig
-		Conn            DataDriver
+		Conn            drv.DataDriver
 		CreateDir       func(name string, perm fs.FileMode) error
 		CreateFile      func(name string) (*os.File, error)
 		ReadDir         func(name string) ([]fs.DirEntry, error)

@@ -1,10 +1,10 @@
 //go:build mssql || all
 // +build mssql all
 
-package database
+package driver
 
 //import _ "github.com/microsoft/go-mssqldb" // mssql driver
 
 func init() {
-	//registerDriver("mssql")
+	// registerDriver("sqlserver", "mssql")
 }

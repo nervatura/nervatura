@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	st "github.com/nervatura/nervatura/v6/static"
 	td "github.com/nervatura/nervatura/v6/test/driver"
@@ -78,7 +79,7 @@ func (w *mockWriter) Close() error {
 
 func TestDataStore_SendEmail(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger

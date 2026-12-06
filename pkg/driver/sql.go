@@ -1,4 +1,4 @@
-package database
+package driver
 
 import (
 	"database/sql"
@@ -9,24 +9,21 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	cu "github.com/nervatura/component/pkg/util"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 )
 
-// Drivers -> Nervatura linked database drivers
-var Drivers []string
+// General DataDriver implementation for SQL databases using database/sql
 
 func init() {
-	registerDriver("")
+	registerDriver("", "")
 }
 
-func registerDriver(name string) {
-	if name != "" {
-		Drivers = append(Drivers, name)
-	}
-}
+// pools keeps one *sql.DB per Postgres connection string: a DataStore lives for one request, its pool outlives it.
+var pools sync.Map
 
 // SQLDriver a go database/sql DataDriver
 type SQLDriver struct {
@@ -35,7 +32,14 @@ type SQLDriver struct {
 	engine  string
 	Db      *sql.DB
 	closed  bool
+	shared  bool // Db is a pool from pools, which nobody closes
 	Config  cu.IM
+	openDB  func(driverName, dataSourceName string) (*sql.DB, error)
+}
+
+// SetConfig sets the configuration for the driver
+func (ds *SQLDriver) SetConfig(conf cu.IM) {
+	ds.Config = conf
 }
 
 // Properties - DataDriver features
@@ -60,14 +64,28 @@ func (ds *SQLDriver) Connection() struct {
 	}
 }
 
+func (ds *SQLDriver) getEngine(connStr string) (engine string, driver string) {
+	engine = strings.Split(connStr, "://")[0]
+	driver = engine
+	if d, found := Drivers[engine]; found {
+		driver = d
+	}
+	return
+}
+
 // CreateConnection create a new database connection
 func (ds *SQLDriver) CreateConnection(alias, connStr string) error {
-	if ds.Db != nil {
+	if ds.Db != nil && !ds.shared {
 		if err := ds.Db.Close(); err != nil {
 			return err
 		}
 	}
-	engine := strings.Split(connStr, "://")[0]
+
+	engine, driver := ds.getEngine(connStr)
+	if pool, found := pools.Load(connStr); found {
+		ds.Db, ds.alias, ds.engine, ds.connStr, ds.closed, ds.shared = pool.(*sql.DB), alias, engine, connStr, false, true
+		return nil
+	}
 	conn := connStr
 	conn = strings.ReplaceAll(connStr, "sqlite://", "")
 	if engine == "mysql" {
@@ -83,7 +101,11 @@ func (ds *SQLDriver) CreateConnection(alias, connStr string) error {
 	if engine == "mssql" {
 		conn = strings.ReplaceAll(connStr, "mssql", "sqlserver")
 	}
-	db, err := sql.Open(engine, conn)
+	openDB := ds.openDB
+	if openDB == nil {
+		openDB = sql.Open
+	}
+	db, err := openDB(driver, conn)
 	if err != nil {
 		return err
 	}
@@ -101,12 +123,22 @@ func (ds *SQLDriver) CreateConnection(alias, connStr string) error {
 	ds.engine = engine
 	ds.connStr = connStr
 	ds.closed = false
+	if engine == "postgres" {
+		pool, lost := pools.LoadOrStore(connStr, db)
+		if lost {
+			db.Close()
+		}
+		ds.Db, ds.shared = pool.(*sql.DB), true
+	}
 	return nil
 }
 
 func (ds *SQLDriver) CloseConnection() error {
 	if ds.Db != nil && !ds.closed && !strings.Contains(ds.connStr, "memory") {
 		ds.closed = true
+		if ds.shared {
+			return nil
+		}
 		return ds.Db.Close()
 	}
 	return nil

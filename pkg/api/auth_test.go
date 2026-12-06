@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	ut "github.com/nervatura/nervatura/v6/pkg/service/utils"
 	st "github.com/nervatura/nervatura/v6/static"
@@ -16,7 +17,7 @@ import (
 
 func TestDataStore_TokenRefresh(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -108,7 +109,7 @@ func TestDataStore_TokenRefresh(t *testing.T) {
 
 func TestDataStore_AuthUser(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -286,7 +287,7 @@ func TestDataStore_AuthUser(t *testing.T) {
 
 func TestDataStore_UserLogin(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -643,7 +644,7 @@ func TestDataStore_UserLogin(t *testing.T) {
 
 func TestDataStore_TokenLogin(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -768,7 +769,7 @@ func TestDataStore_TokenLogin(t *testing.T) {
 
 func TestDataStore_UserPassword(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger

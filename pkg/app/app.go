@@ -257,7 +257,7 @@ func (app *App) setConfig(isSnap bool) {
 	app.config["SQL_CONN_MAX_LIFETIME"] = cu.ToInteger(app.getEnv("SQL_CONN_MAX_LIFETIME"), cu.ToInteger(st.DefaultConfig["sql"]["conn_max_lifetime"], 15))
 
 	app.config["NT_ALIAS_DEMO"] = cu.ToString(app.getEnv("NT_ALIAS_DEMO"), "")
-	if app.config["NT_ALIAS_DEMO"] == "" && slices.Contains(db.Drivers, "sqlite") {
+	if app.config["NT_ALIAS_DEMO"] == "" && slices.Contains(db.GetDrivers(), "sqlite") {
 		if _, err := app.stat("data"); err == nil || isSnap {
 			app.config["NT_ALIAS_DEMO"] = "sqlite://file:" + dataDir + "/demo.db?cache=shared&mode=rwc"
 		}
@@ -447,7 +447,7 @@ func (app *App) startServer(name string, interrupt chan os.Signal, ctx context.C
 func (app *App) backgroundServer() error {
 	app.setInfoLog("skipping cli")
 	app.setInfoLog("version: " + cu.ToString(app.config["version"], ""))
-	app.setInfoLog("enabled drivers", "drivers", strings.Join(db.Drivers, ","))
+	app.setInfoLog("enabled drivers", "drivers", strings.Join(db.GetDrivers(), ","))
 
 	if err := app.setTokenKeyRing(); err != nil {
 		app.setErrorLog("setting token key ring", err)

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	cu "github.com/nervatura/component/pkg/util"
+	drv "github.com/nervatura/nervatura/v6/pkg/driver"
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	st "github.com/nervatura/nervatura/v6/static"
 	td "github.com/nervatura/nervatura/v6/test/driver"
@@ -15,7 +16,7 @@ import (
 
 func TestDataStore_ReportInstall(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -191,7 +192,7 @@ func TestDataStore_ReportInstall(t *testing.T) {
 
 func TestDataStore_ReportList(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -294,7 +295,7 @@ func TestDataStore_ReportList(t *testing.T) {
 
 func TestDataStore_GetReport(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger
@@ -470,7 +471,7 @@ func TestDataStore_GetReport(t *testing.T) {
 
 func TestDataStore_getReportData(t *testing.T) {
 	type fields struct {
-		Db                     DataDriver
+		Db                     drv.DataDriver
 		Alias                  string
 		Config                 cu.IM
 		AppLog                 *slog.Logger

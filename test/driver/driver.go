@@ -15,6 +15,10 @@ type TestDriver struct {
 	Config map[string]interface{}
 }
 
+func (ds *TestDriver) SetConfig(conf cu.IM) {
+	ds.Config = conf
+}
+
 func (ds *TestDriver) Properties() struct {
 	SQL, Transaction bool
 } {

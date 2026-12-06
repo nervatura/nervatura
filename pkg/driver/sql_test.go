@@ -1,9 +1,11 @@
-package database
+package driver
 
 import (
+	"context"
 	"database/sql"
 	"database/sql/driver"
 	"errors"
+	"io"
 	"reflect"
 	"testing"
 
@@ -11,28 +13,6 @@ import (
 	md "github.com/nervatura/nervatura/v6/pkg/model"
 	_ "github.com/nervatura/nervatura/v6/test/sqltest"
 )
-
-func Test_registerDriver(t *testing.T) {
-	type args struct {
-		name string
-	}
-	tests := []struct {
-		name string
-		args args
-	}{
-		{
-			name: "sql",
-			args: args{
-				name: "sql",
-			},
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			registerDriver(tt.args.name)
-		})
-	}
-}
 
 func TestSQLDriver_Properties(t *testing.T) {
 	type fields struct {
@@ -140,6 +120,97 @@ func (c *errorConn) Begin() (driver.Tx, error) { return nil, nil }
 
 func init() {
 	sql.Register("error", errorDriver{})
+	sql.Register("sqlcover", sqlCoverDriver{})
+}
+
+type sqlCoverDriver struct{}
+
+func (sqlCoverDriver) Open(name string) (driver.Conn, error) {
+	return &sqlCoverConn{mode: name}, nil
+}
+
+type sqlCoverConn struct {
+	mode string
+}
+
+func (c *sqlCoverConn) Prepare(query string) (driver.Stmt, error) {
+	return &sqlCoverStmt{conn: c}, nil
+}
+
+func (c *sqlCoverConn) Close() error { return nil }
+
+func (c *sqlCoverConn) Begin() (driver.Tx, error) { return sqlCoverTx{}, nil }
+
+func (c *sqlCoverConn) Ping(context.Context) error {
+	if c.mode == "ping_error" {
+		return errors.New("ping failed")
+	}
+	return nil
+}
+
+func (c *sqlCoverConn) QueryContext(_ context.Context, _ string, _ []driver.NamedValue) (driver.Rows, error) {
+	if c.mode == "query_error" {
+		return nil, errors.New("query failed")
+	}
+	if c.mode == "no_rows" {
+		return &sqlCoverRows{}, nil
+	}
+	return &sqlCoverRows{values: [][]driver.Value{{int64(42)}}}, nil
+}
+
+func (c *sqlCoverConn) ExecContext(_ context.Context, _ string, _ []driver.NamedValue) (driver.Result, error) {
+	if c.mode == "exec_error" {
+		return nil, errors.New("exec failed")
+	}
+	if c.mode == "rows_affected_error" {
+		return sqlCoverResult{rowsAffectedErr: errors.New("rows affected failed")}, nil
+	}
+	return sqlCoverResult{lastInsertID: 7, rowsAffected: 1}, nil
+}
+
+type sqlCoverStmt struct {
+	conn *sqlCoverConn
+}
+
+func (s *sqlCoverStmt) Close() error  { return nil }
+func (s *sqlCoverStmt) NumInput() int { return -1 }
+func (s *sqlCoverStmt) Exec([]driver.Value) (driver.Result, error) {
+	return s.conn.ExecContext(context.Background(), "", nil)
+}
+func (s *sqlCoverStmt) Query([]driver.Value) (driver.Rows, error) {
+	return s.conn.QueryContext(context.Background(), "", nil)
+}
+
+type sqlCoverTx struct{}
+
+func (sqlCoverTx) Commit() error   { return nil }
+func (sqlCoverTx) Rollback() error { return nil }
+
+type sqlCoverRows struct {
+	values [][]driver.Value
+	index  int
+}
+
+func (r *sqlCoverRows) Columns() []string { return []string{"id"} }
+func (r *sqlCoverRows) Close() error      { return nil }
+func (r *sqlCoverRows) Next(values []driver.Value) error {
+	if r.index >= len(r.values) {
+		return io.EOF
+	}
+	copy(values, r.values[r.index])
+	r.index++
+	return nil
+}
+
+type sqlCoverResult struct {
+	lastInsertID    int64
+	rowsAffected    int64
+	rowsAffectedErr error
+}
+
+func (r sqlCoverResult) LastInsertId() (int64, error) { return r.lastInsertID, nil }
+func (r sqlCoverResult) RowsAffected() (int64, error) {
+	return r.rowsAffected, r.rowsAffectedErr
 }
 
 func TestSQLDriver_CreateConnection(t *testing.T) {
@@ -195,7 +266,7 @@ func TestSQLDriver_CreateConnection(t *testing.T) {
 			fields: fields{},
 			args: args{
 				alias:   "test",
-				connStr: "mysql://test:test@tcp(localhost:1234)/nervatura?value=1",
+				connStr: "mysql://test:test@tcp(localhost:1234)/aisolar?value=1",
 			},
 			wantErr: true,
 		},
@@ -209,11 +280,20 @@ func TestSQLDriver_CreateConnection(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name:   "postgres",
+			fields: fields{},
+			args: args{
+				alias:   "test",
+				connStr: "postgres://test:test@tcp(localhost:1234)/aisolar?value=1",
+			},
+			wantErr: true,
+		},
+		{
 			name:   "invalid_dbs_types",
 			fields: fields{},
 			args: args{
 				alias:   "test",
-				connStr: "invalid://test:test@tcp(localhost:1234)/nervatura",
+				connStr: "invalid://test:test@tcp(localhost:1234)/aisolar",
 			},
 			wantErr: true,
 		},
@@ -222,7 +302,7 @@ func TestSQLDriver_CreateConnection(t *testing.T) {
 			fields: fields{},
 			args: args{
 				alias:   "test",
-				connStr: "mssql://sa:Password1234_1@localhost:1433?database=nervatura",
+				connStr: "mssql://sa:Password1234_1@localhost:1433?database=aisolar",
 			},
 			wantErr: true,
 		},
@@ -301,7 +381,7 @@ func TestSQLDriver_checkConnection(t *testing.T) {
 			fields: fields{
 				closed:  true,
 				alias:   "test",
-				connStr: "test://test:test@tcp(localhost:1234)/nervatura",
+				connStr: "test://test:test@tcp(localhost:1234)/aisolar",
 			},
 		},
 	}
@@ -1261,6 +1341,246 @@ func TestSQLDriver_UpdateSQL(t *testing.T) {
 			if err := ds.UpdateSQL(tt.args.sqlString, tt.args.transaction); (err != nil) != tt.wantErr {
 				t.Errorf("SQLDriver.UpdateSQL() error = %v, wantErr %v", err, tt.wantErr)
 			}
+		})
+	}
+}
+
+func TestSQLDriver_CreateConnectionPoolReuse(t *testing.T) {
+	const connStr = "postgres://sqlcover-pool-reuse"
+	db, err := sql.Open("sqlcover", "ok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	pools.Store(connStr, db)
+	defer pools.Delete(connStr)
+
+	ds := &SQLDriver{Db: db, shared: true}
+	if err := ds.CreateConnection("reused", connStr); err != nil {
+		t.Fatalf("CreateConnection() error = %v", err)
+	}
+	if ds.Db != db || !ds.shared || ds.alias != "reused" {
+		t.Errorf("pool reuse state = %#v, want the stored shared pool", ds)
+	}
+	if err := ds.CloseConnection(); err != nil {
+		t.Errorf("CloseConnection() for shared pool error = %v", err)
+	}
+	if err := db.Ping(); err != nil {
+		t.Errorf("shared pool was closed: %v", err)
+	}
+}
+
+func TestSQLDriver_CreateConnectionPostgresPool(t *testing.T) {
+	const connStr = "postgres://sqlcover-pool-create"
+	pools.Delete(connStr)
+	defer pools.Delete(connStr)
+
+	ready := make(chan *sql.DB, 2)
+	release := make(chan struct{})
+	openDB := func(_, _ string) (*sql.DB, error) {
+		db, err := sql.Open("sqlcover", "ok")
+		if err != nil {
+			return nil, err
+		}
+		ready <- db
+		<-release
+		return db, nil
+	}
+	first := &SQLDriver{openDB: openDB}
+	second := &SQLDriver{openDB: openDB}
+	results := make(chan error, 2)
+	go func() { results <- first.CreateConnection("first", connStr) }()
+	go func() { results <- second.CreateConnection("second", connStr) }()
+
+	opened := []*sql.DB{<-ready, <-ready}
+	close(release)
+	for range 2 {
+		if err := <-results; err != nil {
+			t.Fatalf("CreateConnection() error = %v", err)
+		}
+	}
+
+	pool, ok := pools.Load(connStr)
+	if !ok {
+		t.Fatal("PostgreSQL connection pool was not stored")
+	}
+	sharedDB := pool.(*sql.DB)
+	defer sharedDB.Close()
+	for _, ds := range []*SQLDriver{first, second} {
+		if ds.Db != sharedDB || !ds.shared {
+			t.Errorf("driver did not share the pool: Db=%p shared=%v", ds.Db, ds.shared)
+		}
+	}
+	for _, db := range opened {
+		if db != sharedDB {
+			_ = db.Close()
+		}
+	}
+}
+
+func TestSQLDriver_CreateConnectionPingError(t *testing.T) {
+	var opened *sql.DB
+	ds := &SQLDriver{
+		openDB: func(_, _ string) (*sql.DB, error) {
+			var err error
+			opened, err = sql.Open("sqlcover", "ping_error")
+			return opened, err
+		},
+	}
+	if err := ds.CreateConnection("ping", "postgres://sqlcover-ping-error"); err == nil {
+		t.Fatal("CreateConnection() error = nil, want ping error")
+	}
+	if opened != nil {
+		_ = opened.Close()
+	}
+}
+
+func TestSQLDriver_CloseConnectionStates(t *testing.T) {
+	t.Run("closes owned connection", func(t *testing.T) {
+		db, err := sql.Open("sqlcover", "ok")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ds := &SQLDriver{Db: db, connStr: "postgres://owned"}
+		if err := ds.CloseConnection(); err != nil {
+			t.Fatalf("CloseConnection() error = %v", err)
+		}
+		if !ds.closed {
+			t.Error("owned connection was not marked closed")
+		}
+	})
+
+	t.Run("keeps in-memory connection open", func(t *testing.T) {
+		db, err := sql.Open("sqlcover", "ok")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		ds := &SQLDriver{Db: db, connStr: "sqlite://:memory:"}
+		if err := ds.CloseConnection(); err != nil {
+			t.Fatalf("CloseConnection() error = %v", err)
+		}
+		if ds.closed {
+			t.Error("in-memory connection was marked closed")
+		}
+		if err := db.Ping(); err != nil {
+			t.Errorf("in-memory connection was closed: %v", err)
+		}
+	})
+
+	t.Run("does not close twice", func(t *testing.T) {
+		db, err := sql.Open("sqlcover", "ok")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		ds := &SQLDriver{Db: db, connStr: "postgres://already-closed", closed: true}
+		if err := ds.CloseConnection(); err != nil {
+			t.Fatalf("CloseConnection() error = %v", err)
+		}
+		if err := db.Ping(); err != nil {
+			t.Errorf("already-closed branch closed the connection: %v", err)
+		}
+	})
+}
+
+func TestSQLDriver_lastInsertIDMSSQLTransaction(t *testing.T) {
+	db, err := sql.Open("sqlcover", "ok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	trans, err := db.Begin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer trans.Rollback()
+
+	ds := &SQLDriver{engine: "mssql", Db: db}
+	got, err := ds.lastInsertID("test", testResult{}, trans)
+	if err != nil || got != 42 {
+		t.Errorf("lastInsertID() = %d, %v; want 42, nil", got, err)
+	}
+}
+
+func TestSQLDriver_UpdatePostgresAndRowsAffectedError(t *testing.T) {
+	t.Run("postgres insert returning id", func(t *testing.T) {
+		db, err := sql.Open("sqlcover", "ok")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		ds := &SQLDriver{engine: "postgres", Db: db, connStr: "postgres://update-test"}
+		got, err := ds.Update(md.Update{Model: "test", Values: cu.IM{"value": "insert"}})
+		if err != nil || got != 7 {
+			t.Errorf("Update() = %d, %v; want 42, nil", got, err)
+		}
+	})
+
+	t.Run("rows affected error", func(t *testing.T) {
+		db, err := sql.Open("sqlcover", "rows_affected_error")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		ds := &SQLDriver{engine: "sqlite", Db: db}
+		if _, err := ds.Update(md.Update{Model: "test", IDKey: 1, Values: cu.IM{"value": "update"}}); err == nil {
+			t.Fatal("Update() error = nil, want RowsAffected error")
+		}
+	})
+}
+
+func TestSQLDriver_CreateConnectionPostgresLoadOrStore(t *testing.T) {
+	t.Run("postgres load or store new", func(t *testing.T) {
+		db, err := sql.Open("sqltest", "ok")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+
+		// Register sqltest as postgres driver for this test
+		oldDrivers := Drivers
+		defer func() { Drivers = oldDrivers }()
+		Drivers["postgres"] = "sqltest"
+
+		ds := &SQLDriver{Config: cu.IM{}}
+		connStr := "postgres://unique-test-conn:5432/db"
+
+		err = ds.CreateConnection("test-alias", connStr)
+		if err != nil {
+			t.Fatalf("CreateConnection() error = %v, want nil", err)
+		}
+
+		if ds.engine != "postgres" {
+			t.Errorf("CreateConnection() engine = %s, want postgres", ds.engine)
+		}
+		if !ds.shared {
+			t.Errorf("CreateConnection() shared = %v, want true", ds.shared)
+		}
+		if ds.alias != "test-alias" {
+			t.Errorf("CreateConnection() alias = %s, want test-alias", ds.alias)
+		}
+	})
+}
+
+func TestSQLDriver_SetConfig(t *testing.T) {
+	tests := []struct {
+		name string // description of this test case
+		// Named input parameters for target function.
+		conf cu.IM
+	}{
+		{
+			name: "set config",
+			conf: cu.IM{
+				"key": "value",
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// TODO: construct the receiver type.
+			var ds SQLDriver
+			ds.SetConfig(tt.conf)
 		})
 	}
 }
