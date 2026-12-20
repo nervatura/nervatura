@@ -11,10 +11,10 @@
   "author": "Csaba Kappel <csaba.kappel@nervatura.com> (http://nervatura.com)",
   "license": "LGPL-3.0",
   "dependencies": {
-    "@grpc/grpc-js": "^1.14.3",
-    "@grpc/proto-loader": "^0.8.0",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
     "async": "^3.2.6",
-    "dotenv": "^17.3.1",
-    "nervatura": "^6.0.2"
+    "dotenv": "^18.0.10",
+    "nervatura": "^6.1.0"
   }
 }

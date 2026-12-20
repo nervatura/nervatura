@@ -200,8 +200,12 @@ func main() {
 				result, err := rpc.View("", &pb.RequestView{
 					Name: pb.ViewName_VIEW_CUSTOMER_EVENTS,
 					// TODO: change to filters
-					Filter: "subject like '%visit%' and place='City1'",
-					Limit:  10,
+					//Filter: "subject like '%visit%' and place='City1'",
+					Filters: []*pb.RequestQueryFilter{
+						{Field: "subject", Value: "%visit%"},
+						{Field: "place", Value: "City1"},
+					},
+					Limit: 10,
 				})
 				return "View", result, err
 			},
