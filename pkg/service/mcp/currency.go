@@ -3,7 +3,6 @@ package mcp
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -204,21 +203,10 @@ func currencyDelete(ctx context.Context, req *mcp.CallToolRequest, inputData map
 		return nil, nil, errors.New("code is required and must be 3 characters long")
 	}
 
-	var res *mcp.ElicitResult
-	if res, err = req.Session.Elicit(ctx, &mcp.ElicitParams{
-		RequestedSchema: &jsonschema.Schema{Type: "object",
-			Description: "Confirm the deletion of the data.",
-			Properties: map[string]*jsonschema.Schema{
-				"confirm": {Type: "string",
-					Description: "Confirm the deletion of the data.",
-					Enum:        []any{`YES`, `NO`}},
-			},
-			Required: []string{"confirm"},
-		},
-	}); err != nil {
-		return nil, nil, fmt.Errorf("eliciting failed: %v", err)
+	var confirm bool
+	if result, confirm, err = deleteConfirmation(req); err != nil || result != nil {
+		return result, nil, err
 	}
-	confirm := (cu.ToString(res.Content["confirm"], "NO") == "YES")
 
 	if confirm {
 		err = ds.DataDelete("currency", 0, code)

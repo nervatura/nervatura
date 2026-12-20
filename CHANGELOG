@@ -1,3 +1,8 @@
+## 6.1.0
+- client UI htmx upgrade
+- MCP elicitation package upgrade
+- golang (1.27.5) security and dependencies upgrade
+
 ## 6.0.10
 - driver/sql postgres database driver changed (lib/pg -> pgx)
 - driver package refactoring

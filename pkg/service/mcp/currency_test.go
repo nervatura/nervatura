@@ -3,7 +3,6 @@ package mcp
 import (
 	"bytes"
 	"context"
-	"errors"
 	"log/slog"
 	"testing"
 
@@ -86,21 +85,21 @@ func Test_currencyCreateHandler(t *testing.T) {
 
 func Test_currencyDelete(t *testing.T) {
 	tests := []struct {
-		name string // description of this test case
-		// Named input parameters for target function.
-		req       *mcp.CallToolRequest
+		name      string // description of this test case
 		inputData map[string]any
 		wantErr   bool
+		response  mcp.InputResponse
 		ds        *api.DataStore
-		resultErr error
 	}{
 		{
 			name: "success",
 			inputData: map[string]any{
 				"code": "EUR",
 			},
-			wantErr:   false,
-			resultErr: nil,
+			wantErr: false,
+			response: &mcp.ElicitResult{
+				Action: "accept", Content: map[string]any{"confirm": "YES"},
+			},
 			ds: &api.DataStore{
 				Db: &td.TestDriver{
 					Config: cu.IM{
@@ -115,44 +114,38 @@ func Test_currencyDelete(t *testing.T) {
 			},
 		},
 		{
-			name: "cancel",
+			name: "decline",
 			inputData: map[string]any{
 				"code": "EUR",
 			},
-			wantErr:   true,
-			resultErr: errors.New("eliciting failed: context canceled"),
+			wantErr:  false,
+			response: &mcp.ElicitResult{Action: "decline"},
+		},
+		{
+			name: "invalid confirmation response",
+			inputData: map[string]any{
+				"code": "EUR",
+			},
+			wantErr:  true,
+			response: &mcp.ListRootsResult{},
+			ds:       &api.DataStore{},
 		},
 		{
 			name: "code not found",
 			inputData: map[string]any{
 				"code": "",
 			},
-			wantErr:   true,
-			resultErr: errors.New("code is required and must be 3 characters long"),
+			wantErr: true,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			ctx := context.Background()
-			clientTransport, serverTransport := mcp.NewInMemoryTransports()
-
-			// Create server
-			server := mcp.NewServer(&mcp.Implementation{Name: "config-server", Version: "v1.0.0"}, nil)
-			serverSession, _ := server.Connect(ctx, serverTransport, nil)
-
-			ctx = context.WithValue(ctx, md.DataStoreCtxKey, tt.ds)
-			client := mcp.NewClient(&mcp.Implementation{Name: "config-client", Version: "v1.0.0"}, &mcp.ClientOptions{
-				ElicitationHandler: func(ctx context.Context, request *mcp.ElicitRequest) (*mcp.ElicitResult, error) {
-					return &mcp.ElicitResult{
-						Action: "accept", Content: map[string]any{"confirm": "YES"},
-					}, tt.resultErr
-				},
-			})
-
-			client.Connect(ctx, clientTransport, nil)
-			_, _, gotErr := currencyDelete(ctx, &mcp.CallToolRequest{
-				Params:  &mcp.CallToolParamsRaw{Name: "nervatura_currency_delete"},
-				Session: serverSession}, tt.inputData)
+			ctx := context.WithValue(context.Background(), md.DataStoreCtxKey, tt.ds)
+			req := &mcp.CallToolRequest{Params: &mcp.CallToolParamsRaw{Name: "nervatura_currency_delete"}}
+			if tt.response != nil {
+				req.Params.InputResponses = mcp.InputResponseMap{"confirm": tt.response}
+			}
+			_, _, gotErr := currencyDelete(ctx, req, tt.inputData)
 			if gotErr != nil {
 				if !tt.wantErr {
 					t.Errorf("currencyDelete() failed: %v", gotErr)

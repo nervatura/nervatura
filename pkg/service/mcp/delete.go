@@ -62,6 +62,38 @@ func createExtendDeleteTool(name, model string, meta mcp.Meta) (tool mcp.Tool) {
 	}
 }
 
+func deleteConfirmation(req *mcp.CallToolRequest) (result *mcp.CallToolResult, confirmed bool, err error) {
+	res, ok := req.Params.InputResponses["confirm"]
+	if !ok {
+		return &mcp.CallToolResult{
+			InputRequests: mcp.InputRequestMap{
+				"confirm": &mcp.ElicitParams{
+					Message: "Confirm the deletion of the data.",
+					RequestedSchema: &jsonschema.Schema{
+						Type:        "object",
+						Description: "Confirm the deletion of the data.",
+						Properties: map[string]*jsonschema.Schema{
+							"confirm": {
+								Type:        "string",
+								Description: "Confirm the deletion of the data.",
+								Enum:        []any{"YES", "NO"},
+							},
+						},
+						Required: []string{"confirm"},
+					},
+				},
+			},
+		}, false, nil
+	}
+
+	elicitResult, ok := res.(*mcp.ElicitResult)
+	if !ok || elicitResult == nil {
+		return nil, false, fmt.Errorf("invalid delete confirmation response")
+	}
+	return nil, elicitResult.Action == "accept" &&
+		cu.ToString(elicitResult.Content["confirm"], "NO") == "YES", nil
+}
+
 func modelDelete(ctx context.Context, req *mcp.CallToolRequest, inputData map[string]any) (result *mcp.CallToolResult, response any, err error) {
 	ds := ctx.Value(md.DataStoreCtxKey).(*api.DataStore)
 
@@ -73,21 +105,10 @@ func modelDelete(ctx context.Context, req *mcp.CallToolRequest, inputData map[st
 		return nil, nil, err
 	}
 
-	var res *mcp.ElicitResult
-	if res, err = req.Session.Elicit(ctx, &mcp.ElicitParams{
-		RequestedSchema: &jsonschema.Schema{Type: "object",
-			Description: "Confirm the deletion of the data.",
-			Properties: map[string]*jsonschema.Schema{
-				"confirm": {Type: "string",
-					Description: "Confirm the deletion of the data.",
-					Enum:        []any{`YES`, `NO`}},
-			},
-			Required: []string{"confirm"},
-		},
-	}); err != nil {
-		return nil, nil, fmt.Errorf("eliciting failed: %v", err)
+	var confirm bool
+	if result, confirm, err = deleteConfirmation(req); err != nil || result != nil {
+		return result, nil, err
 	}
-	confirm := (cu.ToString(res.Content["confirm"], "NO") == "YES")
 
 	if confirm {
 		err = ds.DataDelete(sm.Name, 0, code)
@@ -128,21 +149,10 @@ func extendDelete(ctx context.Context, req *mcp.CallToolRequest, inputData map[s
 		return nil, UpdateResponseData{}, fmt.Errorf("index out of range: %d", index)
 	}
 
-	var res *mcp.ElicitResult
-	if res, err = req.Session.Elicit(ctx, &mcp.ElicitParams{
-		RequestedSchema: &jsonschema.Schema{Type: "object",
-			Description: "Confirm the deletion of the data.",
-			Properties: map[string]*jsonschema.Schema{
-				"confirm": {Type: "string",
-					Description: "Confirm the deletion of the data.",
-					Enum:        []any{`YES`, `NO`}},
-			},
-			Required: []string{"confirm"},
-		},
-	}); err != nil {
-		return nil, nil, fmt.Errorf("eliciting failed: %v", err)
+	var confirm bool
+	if result, confirm, err = deleteConfirmation(req); err != nil || result != nil {
+		return result, nil, err
 	}
-	confirm := (cu.ToString(res.Content["confirm"], "NO") == "YES")
 
 	if confirm {
 		fieldValues = append(fieldValues[:index], fieldValues[index+1:]...)
